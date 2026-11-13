@@ -1,0 +1,71 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+left to right direction
+actor 顾客 as C
+actor 酒店工作人员 as S
+actor 酒店管理员 as H
+actor 平台管理员 as P
+rectangle 酒店预订系统 {
+ usecase "登录、注册与身份验证" as U1
+ usecase "多条件查房与查看逐晚报价" as U2
+ usecase "预订、模拟付款与本人改退" as U3
+ usecase "本人投诉与处置结果" as U4
+ usecase "本店订单与延迟到店登记" as U5
+ usecase "核验证件、人工分房与入住" as U6
+ usecase "正常或提前退房结算" as U7
+ usecase "本店酒店、房型与客房维护" as U8
+ usecase "本店库存、价格与停售" as U9
+ usecase "异常替代、临时停业与联系" as U10
+ usecase "入驻审核、上下架与规则" as U11
+ usecase "投诉处理与紧急介入" as U12
+ usecase "按授权范围查看统计" as U13
+ usecase "按授权范围查询审计" as U14
+ usecase "敏感操作二次验证" as V
+}
+C --> U1
+S --> U1
+H --> U1
+P --> U1
+C --> U2
+C --> U3
+C --> U4
+S --> U5
+S --> U6
+S --> U7
+S --> U14
+H --> U8
+H --> U9
+H --> U10
+H --> U13
+H --> U14
+P --> U10
+P --> U11
+P --> U12
+P --> U13
+P --> U14
+U9 ..> V : <<include>>
+U10 ..> V : <<include>>
+U11 ..> V : <<include>>
+@enduml

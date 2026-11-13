@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+start
+:搜索城市、日期、人数（步骤1）;
+:选择可售房型与政策（步骤2）;
+:填写入住人及间数（步骤3）;
+:核对逐晚金额并提交（步骤4）;
+if (会话、参数与幂等校验通过？) then (是)
+ if (当前资源与报价均有效？) then (是)
+  :原子保存订单、快照、占用与审计;
+  :显示支付截止并进入模拟付款;
+ else (否)
+  :保留入住人，显示变更或缺房日期;
+  :调整后重新确认，用新键提交;
+ endif
+else (否)
+ :同键成功返回原结果；\n其他错误提示纠正或登录后返回;
+endif
+stop
+@enduml

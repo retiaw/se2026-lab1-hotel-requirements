@@ -1,0 +1,101 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+top to bottom direction
+class "User 用户" as User {
+ userId: UUID
+ phoneCipher / phoneHmac
+ passwordHash / lockedUntil
+}
+class "RoleGrant 授权" as Grant {
+ role / hotelId?
+ +allows(actor, target)
+}
+class "Hotel 酒店" as Hotel {
+ hotelId / timezone
+ reviewState / businessState
+ checkInTime / checkOutTime
+ version: long
+}
+class "RoomType 房型" as RT {
+ roomTypeId / hotelId
+ capacityPerRoom / basePriceCent
+ enabled / stopSale / version
+}
+class "InventoryDay 每日库存" as Inv {
+ roomTypeId / businessDate
+ capacity / occupied / stopSale
+ version: long
+ +reserve(qty) / release(qty)
+}
+class "PriceDay 每日价格" as Price {
+ roomTypeId / businessDate
+ amountCent / version
+}
+class "Booking 订单" as Order {
+ orderId / customerId / hotelId
+ roomTypeId / roomCount
+ checkInDate / checkOutDate
+ state / paymentDeadline / version
+ +change(expectedVersion)
+ +cancel(reason)
+}
+class "OrderRevision 订单版本" as Rev {
+ revisionNo / totalCent
+ hotelAndTypeSnapshot
+ timeAndPolicySnapshot
+}
+class "NightLine 逐晚计价" as Night {
+ businessDate / unitPriceCent
+ roomCount / subtotalCent
+}
+class "Allocation 逐日占用" as Alloc {
+ roomTypeId / businessDate
+ quantity / revisionNo / state
+}
+class "Guest 入住人" as Guest {
+ guestId / name
+ identityCipher
+}
+class "RequestRecord 请求记录" as Req {
+ actorId / operation / key
+ requestHash / result / state
+ +replaySameContent()
+}
+User "1" -- "0..*" Grant
+Hotel "0..1" -- "0..*" Grant : 酒店授权范围
+Hotel "1" -- "0..*" RT
+RT "1" -- "0..*" Inv
+RT "1" -- "0..*" Price
+User "1" -- "0..*" Order : 顾客
+Hotel "1" -- "0..*" Order
+RT "1" -- "0..*" Order
+Order "1" *-- "1..*" Rev
+Rev "1" *-- "1..*" Night
+Rev "1" *-- "1..*" Alloc
+Inv "1" -- "0..*" Alloc : 对应房型与日期
+Order "1" *-- "1..*" Guest
+User "1" -- "0..*" Req
+Order "0..1" -- "0..*" Req : 关联结果
+@enduml

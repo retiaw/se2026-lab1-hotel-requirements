@@ -1,0 +1,67 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+autonumber
+actor 顾客 as C
+participant 预订界面 as UI
+participant "订单应用服务\n共享事务上下文" as S
+participant "可售与报价模块" as I
+database PostgreSQL as DB
+C -> UI : 确认入住人、逐晚报价与政策
+UI -> S : create(key, hash, quoteVersion, resourceVersions)
+S -> S : 认证、权限、幂等键格式校验
+S -> DB : 查询(actor, operation, key)
+alt 已成功同键同内容
+ DB --> S : 原持久结果
+ S --> UI : 原订单与原结果
+else 同键不同内容
+ S --> UI : 拒绝复用键
+else 新命令
+ S -> DB : BEGIN；原子取得请求唯一键并复查
+ S -> DB : 锁定顾客与订房指纹的意图记录
+ alt 60秒内重复且未明确确认第二笔意图
+  S -> DB : 保存本键关联已有订单；COMMIT
+  S --> UI : 已有订单 / 确认另订提示
+ else 允许创建
+  S -> I : 校验并占用区间资源
+  I -> DB : 锁酒店营业行、房型行\n按日期锁库存与价格资源行
+  I -> I : 逐日检查余量、停售、当前价格与版本
+  alt 售罄、冻结或版本变化
+   S -> DB : ROLLBACK
+   S --> UI : 最新报价/缺房日期，保留表单重新确认
+  else 全部满足
+   I -> DB : 更新所有occupied与版本
+   S -> DB : 保存订单、逐晚快照、入住人和Allocation
+   S -> DB : 写成功审计、请求结果与意图记录
+   alt 任一步写入失败
+    S -> DB : ROLLBACK（订单、占用、审计均回滚）
+    S --> UI : 失败，可使用原键重试
+   else 全部写入完成
+    S -> DB : COMMIT
+    S --> UI : orderId / paymentDeadline
+   end
+  end
+ end
+end
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+left to right direction
+node "顾客设备\n手机 / 平板 / 电脑" as C {
+ artifact "中文顾客Web" as CW
+}
+node "酒店与平台设备" as M {
+ artifact "管理Web" as MW
+}
+node "云应用节点\n4vCPU / 8GB（验收配置）" as App {
+ node "Nginx" as N {
+  artifact "静态前端 / TLS终止" as F
+ }
+ node "应用进程" as A {
+  artifact "八模块业务应用" as Core
+  artifact "定时任务与模拟适配器" as Job
+ }
+}
+node "独立数据库节点\n4vCPU / 8GB / SSD" as D {
+ database "PostgreSQL\n业务、审计、任务记录" as DB
+}
+node "隔离备份存储" as B {
+ artifact "每日全量 / 每小时增量\n保留至少30天" as Backup
+}
+node "同地域独立压测节点\n4vCPU / 8GB" as Load
+CW --> N : HTTPS
+MW --> N : HTTPS
+N --> A : 同机反向代理
+Core --> DB : 内网受限数据库连接
+Job --> DB : 扫描到期订单与重试记录
+DB --> Backup : 备份与失败告警
+Backup --> D : 每月隔离恢复演练
+Load --> N : 后续1000虚拟用户验收
+@enduml
