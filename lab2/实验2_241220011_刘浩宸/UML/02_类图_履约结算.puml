@@ -58,8 +58,8 @@ class "Settlement 结算" as Settle {
 }
 class "ExceptionCase 异常事项" as EC {
  cause / plan / state
- consentOrEmergencyEvidence
- +executeAuthorizedAdjustment()
+ consentOrEvidenceRef
+ +executeAdjustment()
 }
 class "Complaint 投诉" as C {
  complainant / hotelId / orderId

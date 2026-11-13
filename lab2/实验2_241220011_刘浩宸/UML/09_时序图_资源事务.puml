@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+autonumber
+participant 订单服务 as S
+participant 可售报价模块 as I
+database PostgreSQL as DB
+S -> I : 接续已开启的创建事务
+I -> DB : 锁酒店营业行、房型行
+I -> DB : 按日期锁库存和价格资源行
+I -> I : 逐日检查可售、余量、价格与版本
+alt 售罄、冻结或版本变化
+ S -> DB : ROLLBACK
+ S --> S : 返回变更或缺房，等待重新确认
+else 全部日期满足
+ I -> DB : 更新逐日occupied和版本
+ S -> DB : 保存订单、计价和政策快照
+ S -> DB : 保存入住人及Allocation
+ S -> DB : 写成功审计、请求结果及意图记录
+ alt 任一步写入失败
+  S -> DB : ROLLBACK（全部写入回滚）
+  S --> S : 返回失败，原键可重试
+ else 写入全部完成
+  S -> DB : COMMIT
+  S --> S : 返回订单号和准确支付截止
+ end
+end
+@enduml
