@@ -1,0 +1,47 @@
+@startuml
+skinparam defaultFontName "PingFang SC"
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam padding 5
+left to right direction
+component "顾客端" as customer
+component "酒店/平台后台" as backoffice
+package "后端模块化单体" {
+  component "身份与权限" as auth
+  component "酒店与房型" as catalog
+  component "查询与报价" as query
+  component "订单" as orders
+  component "库存与价格" as stock
+  component "模拟收退款" as funds
+  component "到店与客房" as stay
+  component "异常履约与投诉" as cases
+  component "统计" as stats
+  component "审计与运维" as audit
+}
+database "关系数据库" as db
+customer --> auth
+customer --> query
+customer --> orders
+backoffice --> auth
+backoffice --> catalog
+backoffice --> stay
+backoffice --> cases
+backoffice --> stats
+backoffice --> audit
+query --> catalog
+query --> stock
+orders --> stock : 占用/净差交换/释放
+orders --> funds : 模拟结算
+stay --> orders : 受控履约命令
+cases --> orders : 异常调整命令
+catalog --> stock : 维护配置
+orders --> audit : 成功审计
+stay --> audit
+cases --> audit
+stock --> db
+orders --> db
+funds --> db
+catalog --> db
+stats --> db : 只读统计
+@enduml

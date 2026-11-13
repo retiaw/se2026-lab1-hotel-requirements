@@ -1,0 +1,125 @@
+@startuml
+skinparam defaultFontName "PingFang SC"
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam padding 5
+hide empty members
+class User {
+ +id: UUID
+ +phoneEncrypted: String
+ +passwordHash: String
+}
+class RoleGrant {
+ +role: Role
+ +hotelId: UUID?
+}
+class Hotel {
+ +id: UUID
+ +reviewStatus: ReviewStatus
+ +businessVersion: long
+ +timeZone: String
+}
+class RoomType {
+ +id: UUID
+ +basePriceFen: long
+ +capacityPerRoom: int
+ +salesEnabled: bool
+}
+class DailyInventory {
+ +businessDate: Date
+ +capacity: int
+ +occupied: int
+ +stopSale: bool
+ +version: long
+ +reserve(quantity)
+ +release(quantity)
+}
+class DailyPrice {
+ +businessDate: Date
+ +priceFen: long
+ +version: long
+}
+class Order {
+ +id: UUID
+ +status: FulfillmentStatus
+ +roomCount: int
+ +checkIn: Date
+ +checkOut: Date
+ +policySnapshot: JSON
+ +payDeadline: Instant
+ +arrivalDeadline: Instant
+ +version: long
+ +confirm()
+ +change()
+ +cancel()
+}
+class NightLine {
+ +businessDate: Date
+ +unitPriceFen: long
+ +quantity: int
+ +subtotalFen: long
+}
+class Occupation {
+ +businessDate: Date
+ +quantity: int
+ +status: OccupationStatus
+}
+class Guest {
+ +name: String
+ +identityEncrypted: String?
+}
+class Room {
+ +id: UUID
+ +roomNo: String
+ +status: RoomStatus
+ +version: long
+}
+class RoomAssignment {
+ +checkedInAt: Instant
+ +checkedOutAt: Instant?
+ +verifiedBy: UUID
+}
+class Payment {
+ +serialNo: String
+ +amountFen: long
+ +succeededAt: Instant
+}
+class Refund {
+ +amountFen: long
+ +status: RefundStatus
+ +frozenFen: long
+}
+class ServiceCase {
+ +kind: CaseKind
+ +reason: String
+ +consentEvidence: String
+ +status: CaseStatus
+}
+class AuditRecord {
+ +actorId: UUID
+ +objectId: UUID
+ +beforeAfter: JSON
+ +result: String
+}
+User "1" -- "0..*" RoleGrant
+User "1" -- "0..*" Order : 顾客
+Hotel "1" -- "0..*" RoleGrant
+Hotel "1" -- "1..*" RoomType
+RoomType "1" -- "0..*" DailyInventory
+RoomType "1" -- "0..*" DailyPrice
+RoomType "1" -- "0..*" Room
+Hotel "1" -- "0..*" Order
+RoomType "1" -- "0..*" Order
+Order "1" *-- "1..*" NightLine
+Order "1" *-- "1..*" Occupation
+Order "1" *-- "1..*" Guest
+Occupation "0..*" --> "1" DailyInventory
+Order "1" -- "0..*" RoomAssignment
+Room "1" -- "0..*" RoomAssignment
+Order "1" -- "0..*" Payment
+Order "1" -- "0..*" Refund
+Refund "0..*" --> "1" Payment : 原支付
+Order "1" -- "0..*" ServiceCase
+Order "1" -- "0..*" AuditRecord
+@enduml
