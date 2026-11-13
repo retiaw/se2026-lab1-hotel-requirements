@@ -1,0 +1,24 @@
+实验二：酒店预订系统的软件设计与建模
+刘浩宸 241220011
+
+阅读入口：实验报告.pdf
+LaTeX源文件：实验报告.tex
+
+目录说明
+UML/：9张PNG与对应9份PlantUML源文件，包含类图、组件图、用例图、活动图、状态图、时序图、部署图，共7种类型。两张类图为同一领域模型的不同视图；两张时序图接续同一创建事务。
+UI界面/：18张PNG，覆盖八个功能模块，并补充手机确认画板。
+设计源文件/泊岸_UI全模块.drawio：18个可编辑画板，使用draw.io Desktop打开，可分别修改文字、控件和布局。
+过程记录/：两次独立AI助手交互、设计核对、Git记录及交付验收记录。
+过程记录/实验二修改历史.bundle：完整Git历史归档，包含候选、学生核对修订与最终报告提交。可使用 git bundle verify 检查，或使用 git clone 实验二修改历史.bundle 酒店预订系统 恢复仓库。只读文本索引见Git提交记录.txt。
+
+重新生成
+1. UML使用PlantUML 1.2026.9与Graphviz 16.1.0。本目录下执行：
+   plantuml -charset UTF-8 -tpng 'UML/*.puml'
+   字体为PingFang SC；其他系统可在.puml中替换为已安装的中文字体。
+2. UI使用draw.io Desktop 32.6.10。打开原生.drawio文件，选择画板并导出PNG，比例2，外边框0，浅色主题。桌面画板1200×760，手机画板390×844。
+3. 报告使用XeLaTeX（TeX Live 2025）。本目录下创建.agent/build目录，再执行两次：
+   xelatex -interaction=nonstopmode -halt-on-error -output-directory=.agent/build 实验报告.tex
+   输出PDF位于.agent/build/实验报告.pdf。
+   本稿使用Times New Roman、Arial、Menlo、Songti SC、PingFang SC、Heiti SC，其他系统需安装相应字体或在.tex前导区替换。
+
+本次设计对应实验一需求规格V1.0，课程项目为酒店预订系统。报告中的业务样例是用于走查的虚构数据；运行性能和恢复演练按需求保留为后续原型验收任务。
