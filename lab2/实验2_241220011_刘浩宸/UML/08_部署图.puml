@@ -44,6 +44,9 @@ node "独立数据库节点\n4vCPU / 8GB / SSD" as D {
 node "隔离备份存储" as B {
  artifact "每日全量 / 每小时增量\n保留至少30天" as Backup
 }
+node "隔离恢复演练节点" as Recovery {
+ database "恢复库\n订单库存对账 / 结果留档" as RDB
+}
 node "同地域独立压测节点\n4vCPU / 8GB" as Load
 CW --> N : HTTPS
 MW --> N : HTTPS
@@ -51,6 +54,6 @@ N --> A : 同机反向代理
 Core --> DB : 内网受限数据库连接
 Job --> DB : 扫描到期订单与重试记录
 DB --> Backup : 备份与失败告警
-Backup --> D : 每月隔离恢复演练
+Backup --> RDB : 每月恢复全量与增量
 Load --> N : 后续1000虚拟用户验收
 @enduml

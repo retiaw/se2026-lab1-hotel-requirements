@@ -72,7 +72,8 @@ class "NightLine 逐晚计价" as Night {
 }
 class "Allocation 逐日占用" as Alloc {
  roomTypeId / businessDate
- quantity / revisionNo / state
+ quantity / state
+ createdRevision / releasedRevision
 }
 class "Guest 入住人" as Guest {
  guestId / name
@@ -93,7 +94,8 @@ Hotel "1" -- "0..*" Order
 RT "1" -- "0..*" Order
 Order "1" *-- "1..*" Rev
 Rev "1" *-- "1..*" Night
-Rev "1" *-- "1..*" Alloc
+Order "1" *-- "1..*" Alloc
+Rev "1..*" -- "1..*" Alloc : 版本引用资源集合
 Inv "1" -- "0..*" Alloc : 对应房型与日期
 Order "1" *-- "1..*" Guest
 User "1" -- "0..*" Req

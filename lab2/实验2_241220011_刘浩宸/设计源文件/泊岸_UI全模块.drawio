@@ -343,7 +343,7 @@
         <mxCell id="28" value="筛选" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=22;fontColor=#24334A;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="56" y="338" width="194" height="34" />
         </mxCell>
-        <mxCell id="29" value="价格  ¥200 ~ ¥600" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=18;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="29" value="每晚价 ¥200 ~ ¥600" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=18;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="56" y="394" width="194" height="34" />
         </mxCell>
         <mxCell id="30" value="星级  四星" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=18;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
@@ -403,7 +403,7 @@
         <mxCell id="48" value="南京栖巷酒店" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=25;fontColor=#24334A;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="490" y="544" width="410" height="38" />
         </mxCell>
-        <mxCell id="49" value="秦淮区长乐路66号 · 三星&lt;br&gt;标准双床 · 24㎡ · 可住2人" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=18;fontColor=#7B8799;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="49" value="秦淮区长乐路66号 · 四星&lt;br&gt;标准大床 · 24㎡ · 可住2人" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=18;fontColor=#7B8799;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="490" y="588" width="410" height="62" />
         </mxCell>
         <mxCell id="50" value="11月19日14:00前免费取消" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=17;fontColor=#4D9A52;fontStyle=0;spacing=0;" vertex="1" parent="1">
@@ -1240,7 +1240,7 @@
         <mxCell id="31" value="保留历史占用" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=17;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="710" y="331" width="222" height="52" />
         </mxCell>
-        <mxCell id="32" value="¥640.00" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=17;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="32" value="¥760.00" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=17;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="956" y="331" width="196" height="52" />
         </mxCell>
         <mxCell id="33" value="" style="rounded=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#DCE3ED;strokeWidth=1;" vertex="1" parent="1">
@@ -1255,16 +1255,16 @@
         <mxCell id="36" value="释放2间" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=17;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="710" y="389" width="222" height="52" />
         </mxCell>
-        <mxCell id="37" value="¥720.00" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=17;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="37" value="¥800.00" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=17;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="956" y="389" width="196" height="52" />
         </mxCell>
         <mxCell id="38" value="" style="rounded=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#DCE3ED;strokeWidth=1;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="208" y="474" width="956" height="216" />
         </mxCell>
-        <mxCell id="39" value="已收P ¥1,360.00   已退R ¥0.00   冻结Q ¥0.00   最终留存F ¥640.00" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=20;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="39" value="已收P ¥1,560.00   已退R ¥0.00   冻结Q ¥0.00   最终留存F ¥760.00" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=20;fontColor=#24334A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="232" y="492" width="900" height="42" />
         </mxCell>
-        <mxCell id="40" value="本次新增应退 ¥720.00；若13:00离店，当日计已住，本例应退为0。" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=20;fontColor=#4D6BF3;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="40" value="本次新增应退 ¥800.00；若13:00离店，当日计已住，本例应退为0。" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=20;fontColor=#4D6BF3;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="232" y="546" width="900" height="44" />
         </mxCell>
         <mxCell id="41" value="☑ 顾客已确认结算与释放日期&lt;br&gt;退房后301、302进入待整备，完成检查后才可分房。" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=middle;fontFamily=PingFang SC;fontSize=17;fontColor=#7B8799;fontStyle=0;spacing=0;" vertex="1" parent="1">
