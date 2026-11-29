@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+top to bottom direction
+component "顾客 Web" as CW
+component "管理 Web" as MW
+package "应用进程：模块化单体" {
+ component "M1 身份与权限" as M1
+ component "M2 酒店与房源" as M2
+ component "M3 可售与报价" as M3
+ component "M4 订单协调" as M4
+ component "M5 模拟资金" as M5
+ component "M6 履约" as M6
+ component "M7 平台处置" as M7
+ component "M8 统计与审计" as M8
+ component "定时任务" as Jobs
+}
+database "PostgreSQL\n单个业务事务 / 约束 / 行锁" as DB
+CW --> M1 : 登录与鉴权
+MW --> M1 : 鉴权与归属
+CW --> M3 : 查询
+CW --> M4 : 下单与改退
+MW --> M2 : 资料与房态
+MW --> M3 : 库存价格维护
+MW --> M6 : 入住退房
+MW --> M7 : 处置
+MW --> M8 : 查询
+M3 --> M2 : 目录与经营资格
+M4 --> M3 : 校验、占用与交换
+M4 --> M5 : 结算
+M6 --> M4 : 合法履约命令
+M6 --> M2 : 人工分房与房态
+M7 --> M2 : 审核与经营状态
+M7 --> M4 : 授权异常调整
+M4 --> M8 : 同事务审计
+M2 --> M8 : 同事务审计
+M3 --> M8 : 同事务审计
+M7 --> M8 : 同事务审计
+Jobs --> M4 : 超时与未到店命令
+Jobs --> M5 : 重试原退款
+Jobs --> M8 : 对账与供给快照
+M4 --> DB : 统一事务上下文
+M8 --> DB : 审计持久化与只读查询
+@enduml

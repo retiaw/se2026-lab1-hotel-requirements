@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+autonumber
+actor 顾客 as C
+participant 预订界面 as UI
+participant 订单服务 as S
+database PostgreSQL as DB
+C -> UI : 确认报价、政策与入住人
+UI -> S : 创建请求（键、内容、版本）
+S -> S : 认证、权限、键格式校验
+S -> DB : 查询(actor, operation, key)
+alt 已成功同键同内容
+ DB --> S : 原持久结果
+ S --> UI : 返回原结果，结束本次请求
+else 同键不同内容
+ S --> UI : 拒绝复用键
+else 新命令
+ S -> DB : BEGIN；插入唯一键并复查
+ S -> DB : 锁定顾客与订房指纹意图记录
+ alt 60秒内重复且未确认第二笔意图
+  S -> DB : 关联已有订单；COMMIT
+  S --> UI : 已有订单及另订确认入口
+ else 创建资格通过
+  S -> S : 进入资源事务视图（事务保持开启）
+ end
+end
+@enduml

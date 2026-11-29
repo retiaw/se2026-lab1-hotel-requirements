@@ -1,0 +1,93 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+top to bottom direction
+class "Booking 订单" as B {
+ orderId / roomCount / state
+ version / policySnapshot
+}
+class "Room 实际客房" as Room {
+ roomId / hotelId / roomTypeId
+ roomNo / status / version
+ +markReady()
+}
+class "StayRegistration 入住登记" as Stay {
+ checkedInAt / checkedOutAt
+ verificationResult / operatorId
+}
+class "ArrivalArrangement 到店安排" as Arrival {
+ latestArrivalAt / confirmedBy
+ contactRecord / version
+}
+class "Payment 模拟收款" as Pay {
+ paymentId / amountCent
+ succeededAt / requestKey
+}
+class "Refund 退款事项" as Refund {
+ refundId / amountCent / state
+ reason / requestedAt / succeededAt
+ +retryOriginal()
+}
+class "RefundAllocation 退款分摊" as RA {
+ amountCent / state
+}
+class "Settlement 结算" as Settle {
+ reason / P / R / Q / F
+ +newRefund() = max(0,P-R-Q-F)
+}
+class "ExceptionCase 异常事项" as EC {
+ cause / plan / state
+ consentOrEvidenceRef
+ +executeAdjustment()
+}
+class "Complaint 投诉" as C {
+ complainant / hotelId / orderId
+ evidence / state / conclusion
+ +appendSupplement()
+}
+class "SupplySnapshot 供给快照" as SS {
+ hotelId / roomTypeId / businessDate
+ operableCapacity / capturedAt
+ correctionRef
+}
+class "AuditEntry 审计" as Audit {
+ actor / role / objectId
+ before / after / result / occurredAt
+}
+B "1" -- "0..*" Stay
+Room "1" -- "0..*" Stay : 每房至多一条有效在住
+B "1" *-- "1" Arrival
+B "1" -- "0..*" Pay
+B "1" -- "0..*" Refund
+Refund "1" *-- "1..*" RA
+Pay "1" -- "0..*" RA : 原支付额度约束
+B "1" *-- "0..*" Settle
+B "1" -- "0..*" EC
+B "0..1" -- "0..*" C
+EC ..> B : 复用订单命令
+C ..> EC : 关联处置
+Settle ..> Refund : 正应退额才受理
+SS ..> Stay : 按日期计算入住率
+Audit ..> B : 对象引用与版本追溯
+@enduml

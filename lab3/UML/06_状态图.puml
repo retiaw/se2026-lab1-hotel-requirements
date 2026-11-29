@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 3
+skinparam dpi 180
+skinparam ArrowColor #7B8799
+skinparam LineThickness 1.2
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F4F7FF
+skinparam classBorderColor #4F72B5
+skinparam componentBackgroundColor #F4F7FF
+skinparam componentBorderColor #4F72B5
+skinparam packageBackgroundColor white
+skinparam packageBorderColor #7B8799
+skinparam stateBackgroundColor #F4F7FF
+skinparam stateBorderColor #4F72B5
+skinparam activityBackgroundColor #F4F7FF
+skinparam activityBorderColor #4F72B5
+skinparam sequenceParticipantBackgroundColor #F4F7FF
+skinparam sequenceParticipantBorderColor #4F72B5
+hide circle
+top to bottom direction
+state "订单履约状态" as Order {
+ [*] --> Pending
+ state "待支付" as Pending
+ state "已确认" as Confirmed
+ state "已入住" as Staying
+ state "已退房" as Done
+ state "已取消" as Cancelled
+ state "未到店" as NoShow
+ Pending --> Confirmed : 截止前付款且未被冻结
+ Pending --> Cancelled : 主动取消 / 超时 / 临时停业
+ Confirmed --> Staying : 核验与分房成功且未达截止
+ Confirmed --> Cancelled : 主动合法取消 / 授权异常取消
+ Confirmed --> NoShow : 到达有效最晚到店时刻
+ Staying --> Done : 正常退房 / 提前离店结算
+ Done --> [*]
+ Cancelled --> [*]
+ NoShow --> [*]
+ Confirmed --> Confirmed : 合法改单 / 延迟到店登记
+}
+state "每笔退款事项（独立保存）" as Refund {
+ [*] --> Processing : 新增应退额 > 0，冻结Q
+ state "退款中" as Processing
+ state "已退款" as Refunded
+ Processing --> Processing : 失败保留Q，原记录重试
+ Processing --> Refunded : 成功，Q减少、R增加
+ Refunded --> [*]
+}
+Order -[hidden]down-> Refund
+@enduml

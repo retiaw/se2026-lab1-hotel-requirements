@@ -1,0 +1,148 @@
+\documentclass[UTF8,fontset=fandol,zihao=-4,a4paper]{ctexart}
+\usepackage{lmodern}
+\usepackage[left=20mm,right=20mm,top=19mm,bottom=19mm,headheight=15pt,headsep=5mm]{geometry}
+\usepackage{amsmath,array,booktabs,tabularx,xcolor,fancyhdr,enumitem,tikz,hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{24334A}
+\definecolor{blue}{HTML}{4D6BF3}
+\definecolor{linkblue}{HTML}{3049B4}
+\definecolor{slate}{HTML}{7B8799}
+\definecolor{pale}{HTML}{E1F4FD}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=linkblue,
+  pdftitle={实验三 · 泊岸酒店预订系统的软件实现与构建},
+  pdfauthor={刘浩宸 241220011}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily 软件工程 2026 秋\quad 实验三}
+\fancyhead[R]{\small\sffamily 刘浩宸\quad 241220011}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\ctexset{
+  section={format=\Large\sffamily\bfseries\color{ink},beforeskip=11pt,afterskip=4pt},
+  subsection={format=\large\sffamily\bfseries\color{ink},beforeskip=9pt,afterskip=3pt}
+}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.12}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.27}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\sourcecommit}{cca1150}
+\newcommand{\pythonlines}{3\,403}
+\newcommand{\sqllines}{196}
+\newcommand{\testcount}{12}
+\begin{document}
+\noindent{\large\sffamily 实验三\quad 软件实现与构建}\par
+\vspace{1mm}
+\noindent{\sffamily\bfseries\fontsize{28}{35}\selectfont 泊岸酒店预订系统}\par
+\vspace{2mm}
+\noindent\small\url{https://github.com/retiaw/se2026-lab1-hotel-requirements/tree/main/lab3}\par
+\normalsize\vspace{2mm}
+\noindent 刘浩宸\quad 241220011\qquad 软件工程 2026 秋\qquad 2026 年 11 月 29 日\par
+
+\section{从 UML 到代码}
+
+我沿用实验二对房型库存和实际客房的划分。以 12 月 2 日入住为例，顾客先下单占用当晚的大床房库存，到店后才由前台分配房号。301 房是否有人入住，由房态和入住登记决定。付款和入住分别推进订单状态，逐晚占用在下单时取得。
+
+实验二的部署图采用 Web 界面和 PostgreSQL。本次用 Python 3.9 实现本地命令行程序，各业务模块读写同一个 SQLite 文件。顾客、前台、酒店管理员和平台管理员从同一个入口登录，业务模块检查角色和订单或酒店的归属。
+
+\noindent\begin{tabularx}{\linewidth}{@{}P{36mm}P{48mm}Y@{}}
+\toprule
+实验二的设计 & 代码入口与存储 & 落地方式\\
+\midrule
+预订资源类图 & \code{catalog.py}、\code{booking.py}\newline\code{inventory}、\code{allocations}
+  & 以房型和业务日期定位逐晚库存。每个订单版本留存价格与政策。\\
+创建订单时序图 & \code{Booking.create}、\code{requests}、\code{booking\_intents}
+  & 在同一写事务中识别重放、复核报价、取得库存，并保存订单和审计。\\
+履约与结算类图、状态图 & \code{operations.py}、\code{stay\_records}、\code{refunds}
+  & 前台核对入住人后人工分房。房间的有效在住登记有唯一索引，退款按原付款分摊。\\
+用例图、组件图 & \code{cli.py}、\code{db.py}、\code{accounts}、\code{sessions}
+  & 用子命令对应各角色的用例。价格和库存等敏感修改须在重新验证密码后五分钟内提交。\\
+\bottomrule
+\end{tabularx}\par
+
+\subsection{实现范围与代码量}
+
+顾客以密码登录，可查房、预订、改单及取消，付款和退款均为模拟。前台可登记延迟到店、办理入住和退房。前台当面核验证件，程序比对入住人名单并记录核验结果及房号。管理侧可维护房态和库存、审核酒店、登记整店停业、处理投诉和查询经营汇总。酒店无法履约时可取消订单并登记全额退款。\code{expire} 命令处理付款超时和未到店订单。
+
+\code{cloc 2.06} 在 \code{code/boan} 中统计到 \pythonlines{} 行 Python 和 \sqllines{} 行 SQL。Python 源码已超过课程要求的 1\,500 行，统计排除了空行、注释和测试代码。
+
+\clearpage
+\section{预订与结算的实现}
+
+\subsection{创建订单的事务}
+
+\noindent\makebox[\linewidth][c]{%
+\begin{tikzpicture}[
+  node distance=5.5mm, >=Latex,
+  stage/.style={draw=blue!72!ink, fill=pale, align=center, font=\small\sffamily,
+    text=ink, minimum width=36mm, minimum height=9mm, inner sep=2pt},
+  link/.style={->, draw=ink, semithick}]
+  \node[stage] (request) {检查请求键};
+  \node[stage,right=of request] (terms) {复核报价与逐晚资源};
+  \node[stage,right=of terms] (allocate) {写入订单与占用};
+  \node[stage,right=of allocate] (record) {保存快照、审计与结果};
+  \draw[link] (request) -- (terms);
+  \draw[link] (terms) -- (allocate);
+  \draw[link] (allocate) -- (record);
+\end{tikzpicture}}\par
+
+实验二的时序图使用 PostgreSQL 行锁。SQLite 用 \code{BEGIN IMMEDIATE} 取得写权限后才检查请求键。多个连接写同一个库时，后取得写权限的连接会读到前一笔已提交的占用。服务为新请求重新计算报价并逐晚查余量。调价后顾客须重新确认报价，库存则按本次事务读到的余量判断。
+
+同一顾客用相同的键和参数重试成功过的下单请求时，服务直接返回当时的创建结果，即使订单后来已取消。新发起的付款或改退则要匹配当前订单版本。服务还用顾客、酒店、房型、日期区间和间数识别 60 秒内的重复预订。顾客确需另订时，须显式确认。
+
+改单按房型和日期比较新旧占用。同房型改期时，若从 12 月 2 日入住、4 日离店改为 3 日入住、5 日离店，3 日沿用原占用及房价，普通停售也可保留该晚。取得 4 日的库存后，程序根据差额记录补款或登记待处理退款，再释放 2 日。4 日缺房时，原订单的占用和版本都保留。若换房型，每晚都要重新占用新房型的库存。
+
+\subsection{资金和房态各自推进}
+
+每笔付款保留流水，新增应退额按 $\max(0, P-R-Q-F)$ 算。$P$ 是订单累计收款，$R$ 是已退金额，$Q$ 是进行中的冻结退款，$F$ 是结算后应留存费用。退款受理时先把金额分摊到原付款，模拟失败后沿用退款编号和分摊记录重试。退房时，前台与顾客确认费用，再提交确认标记和试算令牌。程序重算费用并核对令牌，随后关闭在住登记，将客房改为待整备，释放未使用的后续夜晚。
+
+\section{用 AI 辅助开发}
+
+我先写好数据库字段、函数参数、返回值和失败条件，再确定各项操作从哪里开启写事务。有了这些约定，我分别请三个 AI 助手帮忙。第一个按资源类图写报价和库存，第二个按结算类图和状态图写分房、退房和退款。第三个按用例图把各角色的操作接入命令行。数据库约束、登录和订单事务由我实现。
+
+负责报价的助手曾建议把实时余量算进报价指纹。按这个方案，只要别的顾客订走一间，原报价就会失效，哪怕剩余房源仍够。我请它用预订条件、配置版本和逐晚价格计算指纹。我在下单事务中检查实时余量。命令行初稿的帮助写成了可以调整间数。我在订单服务里校验间数与原单一致，并请写命令行的助手改正帮助、接入同酒店换房型的选项。集成时，订单和履约模块互相导入。我请负责履约的助手把退款台账拆到 \code{ledger.py}。拆分后，我更新了订单服务的调用。
+
+合并时，我沿着下单和退房两条路径核对了报价参数、房型日历占用和退房试算令牌。我用触发器让下单事务在写审计时失败，再查询订单、占用和请求记录，确认三处都没有留下数据。我还运行了命令行助手写的联调脚本，验证顾客和前台的操作。
+
+\clearpage
+\section{编译与运行}
+
+我在 macOS（arm64）上用 CPython 3.9.6 编译和运行程序。自动测试使用临时数据库，以可控时钟复现付款截止和退房时间。以下命令从 \code{code/} 执行。
+
+\begin{verbatim}
+python3 -m compileall -q boan
+python3 -m unittest discover -s tests -v
+python3 -m boan --db demo.sqlite3 demo-data
+\end{verbatim}
+
+字节码编译退出码为 0。\testcount{} 项自动测试在 CPython 3.9.6 和 3.13.5 下均通过。11 月 29 日下午的命令行联调使用当天订单。模拟付款后订单版本从 1 升至 2，前台分配 301 房，退房后订单状态为 \code{done}，房态为待整备。\code{README.md} 的演示脚本按当天生成日期，另列了办理入住的时段。
+
+\noindent\begin{tabularx}{\linewidth}{@{}P{33mm}Y@{}}
+\toprule
+核对项目 & 服务层自动测试的输入与结果\\
+\midrule
+旧报价、离店日 & 12 月 2 日入住、4 日离店的大床房原价 640 元。把 3 日房价改为 410 元后，旧报价被拒。按 730 元重新确认后，占用 2 日和 3 日。\\
+最后一间房 & 两个线程分别替两名顾客争订同一房型的最后一间房。一单进入待支付，另一单因余量不足被拒。两晚各占 1 间。\\
+整笔回滚 & 用 SQLite 触发器在写审计时故意报错。订单、占用、变动记录、版本、意图和幂等结果均未落库。撤掉触发器后用原请求键可提交。\\
+截止与改期 & 在支付截止时刻发起付款被拒，两次扫单只把待支付单取消一次。改期目标晚缺房时，原订单仍是版本 2，两个原日期的占用均保留。\\
+分房与早退 & 301 房已分配给第一单，第二单选同一房号被拒。第一单住一晚后退房，留存 320 元并登记 320 元待处理退款，客房转为待整备。\\
+退款重试 & 大床房模拟付款 640 元，改双床房补付 80 元，随后免费取消。720 元分摊至两笔原付款，模拟失败后重试同一事项，状态转为已退款。\\
+\bottomrule
+\end{tabularx}\par
+
+代码风格参照 Google 的 Python 规范。按 \code{README.md} 所列选项运行，Pyink 格式检查和 Pylint 静态检查均通过。\href{https://google.github.io/styleguide/pyguide.html}{Google Python Style Guide}
+
+\section{Git 远程管理}
+
+本次沿用前两次实验的 Git 仓库。实现提交 \href{https://github.com/retiaw/se2026-lab1-hotel-requirements/commit/cca11506fc7b26b85c2ba90fe7dfcdd33372f0c8}{\texttt{\sourcecommit}} 包含 \code{lab3/code} 的源码、SQL 约束与测试。报告和实验二的 UML 另行提交。获取 GitHub 分支后，查询包含实现提交的远程跟踪分支，得到以下结果。
+
+\begin{verbatim}
+$ git fetch --quiet origin main
+$ git branch -r --contains cca1150
+  origin/main
+\end{verbatim}
+\end{document}
