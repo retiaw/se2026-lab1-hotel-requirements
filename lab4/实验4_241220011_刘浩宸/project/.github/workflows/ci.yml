@@ -1,4 +1,5 @@
 name: Boan regression
+run-name: Boan regression · ${{ github.event_name }} · ${{ github.ref_name }}
 on: [push, pull_request]
 
 permissions:
@@ -6,8 +7,9 @@ permissions:
 
 jobs:
   regression:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         python: ['3.9', '3.13']
     defaults:
@@ -15,9 +17,9 @@ jobs:
         working-directory: lab4/实验4_241220011_刘浩宸
     steps:
       - name: Check out course repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - name: Install test tools
@@ -25,4 +27,7 @@ jobs:
       - name: Run unit and workflow tests
         env:
           PYTHONPATH: project
-        run: python -m pytest -q project/tests test
+        shell: bash
+        run: |
+          python -m pytest -q project/tests test | tee "$RUNNER_TEMP/pytest.log"
+          tail -n 1 "$RUNNER_TEMP/pytest.log" >> "$GITHUB_STEP_SUMMARY"
