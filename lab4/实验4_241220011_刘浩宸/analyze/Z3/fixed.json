@@ -1,0 +1,18 @@
+{
+  "solver": "Z3 4.13.4",
+  "catalog_sha256": "c796552a3ceaf54e15f2f106ac2b9aba0c2dc6d7163181523987bd2975664170",
+  "checks": [
+    {
+      "property": "stay_dates.duration",
+      "line": 43,
+      "reject_if": "not 1 <= count <= _MAX_STAY",
+      "result": "unsat"
+    },
+    {
+      "property": "_night.capacity",
+      "line": 145,
+      "reject_if": "remaining < added",
+      "result": "unsat"
+    }
+  ]
+}

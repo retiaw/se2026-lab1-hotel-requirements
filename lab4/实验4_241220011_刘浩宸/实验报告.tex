@@ -1,0 +1,144 @@
+\documentclass[UTF8,a4paper,fontset=fandol,zihao=-4]{ctexart}
+\usepackage{lmodern}
+\usepackage[top=18mm,bottom=18mm,left=22mm,right=22mm,headheight=15pt,headsep=6mm,footskip=8mm,includeheadfoot]{geometry}
+\usepackage{amsmath,array,booktabs,tabularx,graphicx,xcolor,fancyhdr,fancyvrb,hyperref}
+\definecolor{ink}{HTML}{24334A}
+\definecolor{blue}{HTML}{3452A3}
+\definecolor{rulegray}{HTML}{9AA4B0}
+\hypersetup{unicode=true,colorlinks=true,urlcolor=blue,linkcolor=ink,
+  pdftitle={泊岸酒店预订系统的软件分析、测试与修复},pdfauthor={刘浩宸}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily 软件工程\quad 实验四}
+\fancyhead[R]{\small\sffamily 泊岸酒店预订系统}
+\fancyfoot[L]{\small\sffamily 刘浩宸\quad 241220011}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\ctexset{
+  section={format=\Large\sffamily\bfseries\color{ink},beforeskip=10pt,afterskip=4pt},
+  subsection={format=\large\sffamily\bfseries\color{ink},beforeskip=8pt,afterskip=3pt}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.09}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.21}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\noindent{\sffamily\color{blue} 软件工程实验报告\quad 2026 年秋}\par
+\vspace{1mm}
+\noindent{\sffamily\bfseries\color{ink}\fontsize{25}{31}\selectfont 泊岸酒店预订系统}\par
+\noindent{\Large\sffamily 软件分析、测试与修复}\par
+\vspace{1mm}
+\noindent 刘浩宸\quad 241220011\qquad 2026 年 12 月 7 日\par
+
+\section{三种方法分别查出了什么}
+一家酒店今晚还剩一间房，顾客正好订一间。这笔订单应该能报价。实验三的泊岸系统在下单时用 SQLite 事务占用库存，在此之前还要经过 Python 的逐晚报价检查。我用这笔订单检查最后一间能否卖出，再把住宿期限拉到 365 晚、给其中一晚单独定价，分别核对晚数和房费。
+
+我以实验三提交 \href{https://github.com/retiaw/se2026-lab1-hotel-requirements/tree/e03e238709651cb77938b0715f24046fd5efb801/lab3}{\code{e03e238}} 为基线。在副本里，我把晚数上限改成严格小于 365，让余量恰好够用的订单进入拒绝分支，又在读取日期价时写错了变量名。三个版本使用同一批测试。基线中还查出一处命令行日期格式问题。
+
+\noindent\begin{tabularx}{\linewidth}{@{}Y P{19mm} c @{\hspace{6mm}} c @{\hspace{6mm}} c@{}}
+\toprule
+检查对象 & 来源 & Pylint & Codex 助手 & Z3 \\
+\midrule
+恰好住 365 晚被拒 & 植入 & 未报 & 检出 & 检出 \\
+余量等于净新增数时被拒 & 植入 & 未报 & 检出 & 检出 \\
+有日期价时报价中断 & 植入 & 检出 & 检出 & 未建模 \\
+命令行接受紧凑日期 & 原有 & 未报 & 检出 & 未建模 \\
+\bottomrule
+\end{tabularx}\par
+
+\subsection{扫描、审阅与判定}
+我用 Pylint 3.3.9 扫描整个 \code{boan} 包，启用错误、致命错误和警告三类消息，按 JSON 导出位置和规则编号。三个版本使用同一条命令。
+\begin{Verbatim}[fontsize=\small,xleftmargin=.6em,baselinestretch=.98]
+python -m pylint --rcfile=/dev/null --disable=all --enable=E,F,W \
+  --persistent=no --reports=no --output-format=json boan
+\end{Verbatim}
+基线与修复版均无告警。植入版只有一条 E0602，指向 \code{catalog.py} 第 147 行的 \code{daily_prce}。两个边界表达式在 Python 中都合法，Pylint 接受了这两种写法。
+
+基线和植入版各交给一个新开的 Codex 会话，两边看到相同的业务约定。我的提问要求助手读入住日期、逐晚报价及命令行日期入口，写明出错行、普通订单的输入、预期和实际结果，并合并根因相同的例子。两次都提到的日期格式问题只计一次。我另写脚本，把源码中的两个拒绝条件翻译成整数公式，交给 Z3 4.13.4 寻找能区分代码与规格的输入。
+
+按工具分别合并同一根因后，Pylint 的 1 条报告为真，助手的 5 条候选中 4 真 1 假，Z3 的 2 条报告均为真。按误报数占已复核报告数计算，三者依次为 0/1、1/5（20\%）、0/2。其中三个工具都检查过植入版。按三个已知植入点计，Pylint 命中 1 个，助手命中 3 个，Z3 的两项规格各命中 1 个。
+
+\clearpage
+\section{从反例定位到修复}
+\subsection{最后一间房与最后一晚}
+把房型当晚容量记作 $C$，总占用记作 $O$。顾客要订 $N$ 间，其中 $H$ 间已经由这笔订单占着。未占用的 $C-O$ 间加上原有的 $H$ 间，只要够 $N$ 间就可以报价。Z3 脚本从 \code{_night} 的语法树读取净新增量、余量的赋值和拒绝分支，寻找实际通过条件与 $N\leq C-O+H$ 不一致的输入。模型取已开放的单晚库存，$0\leq H\leq O\leq C\leq 10\,000$，$1\leq N\leq 10\,000$。
+
+求解器给出 $C=1, O=0, N=1, H=0$。我把这组数交给原函数，植入版报“余量不足 1 间”。在 \code{catalog.py} 第 144 行，把拒绝条件从 \code{remaining <= added} 改回 \code{remaining < added}，相同输入返回一间可订，价格 320 元。满房时保留原订单的房间也受这一等号影响，此时余量和新增量都是零。
+
+另一个反例只有一个数。\code{stay_dates} 要求入住日计入、离店日排除，允许 1 至 365 晚。把第 42 行的上界写成严格小于后，Z3 求得 $365$。从 2026 年 1 月 1 日住到 2027 年 1 月 1 日，植入版拒绝，修复版返回 365 个日期，最后一晚是 12 月 31 日。修复后两项查询均返回 \code{unsat}，即给定范围内已找不到这两个判断与规格不一致的输入。
+
+\subsection{模糊测试与日期价异常}
+第 147 行的拼写错误只在当日单独定价时触发。我用 Hypothesis 6.131.9 生成单晚的报价请求。每次订 1 至 3 间，再多备 1 至 3 间空房，使请求通过余量检查。日期价取空值或 10\,000 至 50\,000 之间的整数分值。测试核对生效单价、间数和整单金额，随机种子为 \code{241220011}。
+
+植入版在生成阶段有 3 例通过、7 例失败，均指向同一种 \code{NameError}。收缩后的输入是订 1 间、另余 1 间、日期价 100 元。用保存的 JSON 启动实际报价命令，进程退出码为 1。我直接读取当天的 \code{price}，只在它为空时取房型基础价。重放时退出码为 0，显示单价和总价均为 100 元，可订 2 间。同样的生成规则在修复版跑满了 200 例。
+
+\subsection{一处原有缺陷与一项误报}
+原版 \code{cli.py} 第 111 行会先解析日期，再用规范格式传给业务层。在空酒店库执行同一条查询，输入 \code{20261207}，Python 3.9.6 返回参数错误码 2，3.13.5 却正常返回空列表，退出码为 0。Python 从 3.11 起扩展了 \code{fromisoformat} 接受的格式，包括紧凑日期和 ISO 周日期。我让命令行和目录服务共用 \code{parse_date}，只有原文与解析后的日历日期写法一致才接受。6 个命令行用例在两个版本均已通过。\href{https://docs.python.org/3.13/library/datetime.html\#datetime.date.fromisoformat}{（Python 日期解析文档）}
+
+助手还提出，若容量 4、已占 5，原订单从 2 间减到 1 间会因余量为负而被拒。我尝试写入这条库存，SQLite 在 \code{schema.sql} 第 30 行的 \code{CHECK} 就拒绝了。把占用改为合法的 4，原版顺利完成减房报价。我将前一条记作误报，保留了库存检查。
+
+\clearpage
+\section{单元与集成测试}
+\subsection{单晚报价的 15 个用例}
+我把决定某一晚能否报价、应收多少钱的 \code{_night} 作为最小模块。直接给它一条库存记录和一份房型配置，成功时核对返回的整行，拒绝时核对错误原因。15 个 pytest 用例中，7 个预期成功，8 个预期拒绝。
+
+\noindent\begin{tabularx}{\linewidth}{@{}P{36mm}Y P{32mm}@{}}
+\toprule
+要判断的情况 & 代表输入及预期 & 植入版实际 \\
+\midrule
+基础价与日期价 & 基础价每间 320 元。设日期价 375.50 元时，订两间应收 751 元。 & 基础价正确，日期价报错 \\
+刚好可卖或保留 & 还剩一间时新订一间。满房且已停售时原单保留一间，新增为零。 & 四例错误拒绝，另一例通过 \\
+禁止新增 & 日历缺行、未审核、冻结，以及酒店、房型、当晚停售，都应拒绝新增。 & 六例均按原因拒绝 \\
+新增超过余量 & 只剩一间要新订两间。满房时把原来的一间加订到两间。 & 两例均报告不足 \\
+\bottomrule
+\end{tabularx}\par
+
+coverage.py 7.8.2 按函数统计。植入版的 11 条可执行语句、6 条分支全部走到，却只有 10/15 例通过。修复版为 12/12 条语句、8/8 条分支，15/15 例通过。两个版本都执行了余量判断，只有核对“最后一间应能订到”的返回值，才能区分两个条件。另对住宿区间测试了 0、1、364、365、366 晚，植入版只错 365 晚，修复版五例全过。
+
+\subsection{同一笔订单跨月提前退房}
+我用一个新的 SQLite 文件串起五个模块。\code{db} 建库并提供上海业务时钟，\code{catalog} 给出逐晚报价，\code{booking} 占用库存并收款，\code{operations} 办理入住和退房，\code{ledger} 记下退款在原付款上的分摊。测试依次调用业务入口，再从同一个库读出结果。
+
+客人订一间大床房，11 月 30 日入住、12 月 3 日离店，每晚 320 元。下单后四个日期的占用依次为 $(1,1,1,0)$，实付 960 元。前台在 11 月 30 日 15 时分配 301 房，次日 10 时办理提前退房。预期只收首晚的 320 元，占用应变为 $(1,0,0,0)$。实测与预期一致，301 房进入待整备状态。
+
+\begin{center}
+\vspace{-4pt}\includegraphics[width=.83\linewidth]{figures/refund.pdf}\vspace{-4pt}
+\end{center}
+
+同一笔原付款中的 640 元在退房时冻结，退款成功后转入已退款。再次处理同一退款，尝试次数仍为 1。这个跨模块用例在植入版也通过了。客人只住一晚就离店，订房时用的是基础价，每晚订完一间还有余房。
+
+\clearpage
+\section{回归测试与持续集成}
+全部 41 项包括实验三已有的 12 项工作流测试，以及本次的单晚报价 15 项、入住区间 5 项、命令行日期 6 项、跨月退房 1 项、生成式报价与失败输入重放各 1 项。200 组生成输入归在同一个 pytest 用例下。
+
+\noindent\begin{tabularx}{\linewidth}{@{}Y P{45mm}r @{\hspace{9mm}}r@{}}
+\toprule
+源码版本 & 本地解释器 & 通过 & 失败 \\
+\midrule
+实验三原版 & Python 3.13.5 & 38 & 3 \\
+三处植入后的版本 & Python 3.13.5 & 24 & 17 \\
+修复版 & Python 3.13.5 & 41 & 0 \\
+修复版 & Python 3.9.6 & 41 & 0 \\
+\bottomrule
+\end{tabularx}\par
+
+本机为 macOS arm64。Python 3.13.5 使用 SQLite 3.50.2，Python 3.9.6 使用 SQLite 3.54.0，两组共用 pytest 8.3.5。工作流在推送和拉取请求时启动两套 Ubuntu 作业，各自检出代码、安装测试依赖，再从实验目录同时运行原有与新增用例。\code{PYTHONPATH} 指向随包的项目源码。每个作业把 pytest 输出的最后一行写入运行摘要。
+
+\vspace{2pt}
+\noindent\textsf{\textbf{\code{.github/workflows/ci.yml}}}\par
+\VerbatimInput[fontsize=\footnotesize,baselinestretch=.94,xleftmargin=.7em]{project/.github/workflows/ci.yml}
+
+\clearpage
+\subsection{推送后的远端回归}
+第一次推送时，GitHub 分配了 Ubuntu 26.04，安装 Python 3.9 的步骤失败。我把运行环境固定为同时提供两个解释器的 Ubuntu 24.04。再次推送后，\code{lab4} 分支的提交 \code{b936e17} 触发第 2 次运行。两组作业均通过，GitHub 记录的总耗时为 43 秒。\href{https://github.com/retiaw/se2026-lab1-hotel-requirements/actions/runs/47734188394}{（运行记录）}
+
+\noindent\begin{center}
+\includegraphics[width=.82\linewidth]{figures/github-actions.png}
+\end{center}
+
+\subsection{这次怎样使用 AI 助手}
+下次请助手审阅库存代码，我会把建表语句一并给它。少了那条约束，单凭函数确实能构造出负余量的例子。对于这类有逐日库存的系统，我会先用 Pylint 筛掉拼错的名字，用回归测试保住已经核对过的订单。若改动“恰好够用”这样的业务规则，我会把新旧边界交给 Z3，比对它给出的最小订单，再请助手追查哪些入口也使用了这个判断。
+\end{document}

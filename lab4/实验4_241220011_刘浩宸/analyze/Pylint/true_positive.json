@@ -1,0 +1,12 @@
+{
+  "1": {
+    "name": "日期价分支引用了未定义的名字",
+    "rule": "E0602 / undefined-variable",
+    "version": "seeded",
+    "file": "boan/catalog.py",
+    "line": 147,
+    "at": "price = room_type[\"base_price\"] if daily_price is None else daily_prce",
+    "evidence": ["seeded.json", "../../test/results/seeded-pytest.txt", "../../test/fuzz/minimal_input.json"],
+    "decision": "余量充足并设置日期价后，公开报价命令在此处抛出 NameError。修复版成功使用日期价。"
+  }
+}

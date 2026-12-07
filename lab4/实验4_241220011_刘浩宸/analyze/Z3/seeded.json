@@ -1,0 +1,31 @@
+{
+  "solver": "Z3 4.13.4",
+  "catalog_sha256": "05d18aad43b0e3e35bf2dd8c5db9d0f446dfef6c4dfad0ab8e320f9d435a0009",
+  "checks": [
+    {
+      "property": "stay_dates.duration",
+      "line": 42,
+      "reject_if": "not 1 <= count < _MAX_STAY",
+      "result": "sat",
+      "witness": {
+        "count": 365
+      },
+      "accepts": false,
+      "expected_accepts": true
+    },
+    {
+      "property": "_night.capacity",
+      "line": 144,
+      "reject_if": "remaining <= added",
+      "result": "sat",
+      "witness": {
+        "capacity": 1,
+        "occupied": 0,
+        "rooms": 1,
+        "retained": 0
+      },
+      "accepts": false,
+      "expected_accepts": true
+    }
+  ]
+}

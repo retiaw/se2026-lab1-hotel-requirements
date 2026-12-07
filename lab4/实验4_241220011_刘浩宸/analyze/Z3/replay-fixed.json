@@ -1,0 +1,21 @@
+[
+  {
+    "property": "stay_dates.duration",
+    "return": {
+      "nights": 365,
+      "first": "2026-01-01",
+      "last": "2026-12-31"
+    }
+  },
+  {
+    "property": "_night.capacity",
+    "return": {
+      "day": "2026-01-01",
+      "unit_price": 32000,
+      "room_count": 1,
+      "subtotal": 32000,
+      "available": 1,
+      "version": 1
+    }
+  }
+]

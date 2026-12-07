@@ -1,0 +1,12 @@
+[
+  {
+    "property": "stay_dates.duration",
+    "exception": "DomainError",
+    "message": "入住区间须为 1 至 365 晚"
+  },
+  {
+    "property": "_night.capacity",
+    "exception": "Unavailable",
+    "message": "2026-01-01 余量不足 1 间"
+  }
+]

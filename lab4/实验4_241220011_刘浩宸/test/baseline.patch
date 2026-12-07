@@ -1,0 +1,54 @@
+--- a/boan/catalog.py
++++ b/boan/catalog.py
+@@ -18,8 +18,7 @@
+     """A correctly formed quote could not be fulfilled."""
+ 
+ 
+-def parse_date(value: datetime.date | str) -> datetime.date:
+-    """Accept business dates and canonical YYYY-MM-DD text."""
++def _date(value: datetime.date | str) -> datetime.date:
+     if isinstance(value, datetime.date) and not isinstance(
+         value, datetime.datetime
+     ):
+@@ -38,8 +37,8 @@
+     check_in: datetime.date | str, check_out: datetime.date | str
+ ) -> tuple[str, ...]:
+     """Collect the nights of the half-open stay interval in date order."""
+-    first = parse_date(check_in)
+-    count = (parse_date(check_out) - first).days
++    first = _date(check_in)
++    count = (_date(check_out) - first).days
+     if not 1 <= count <= _MAX_STAY:
+         raise db.DomainError(f"入住区间须为 1 至 {_MAX_STAY} 晚")
+     return tuple(
+@@ -228,7 +227,7 @@
+         "room_type_id": room_type_id,
+         "room_type_name": room_type["name"],
+         "check_in": nights[0],
+-        "check_out": parse_date(check_out).isoformat(),
++        "check_out": _date(check_out).isoformat(),
+         "room_count": rooms,
+         "guest_count": guests,
+         "hotel_version": room_type["hotel_version"],
+@@ -571,7 +570,7 @@
+     ) -> dict:
+         """Set daily terms without deleting active allocations or capacity."""
+         db.require(actor, "manager")
+-        day = parse_date(day).isoformat()
++        day = _date(day).isoformat()
+         _flag(use_base_price, "恢复基础价")
+         if not use_base_price and all(
+             value is None for value in (capacity, price, stopped)
+--- a/boan/cli.py
++++ b/boan/cli.py
+@@ -108,8 +108,8 @@
+ 
+ def _day(value: str) -> str:
+     try:
+-        return catalog.parse_date(value).isoformat()
+-    except db.DomainError as error:
++        return datetime.date.fromisoformat(value).isoformat()
++    except ValueError as error:
+         raise argparse.ArgumentTypeError("日期须使用 YYYY-MM-DD") from error
+ 
+ 

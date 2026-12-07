@@ -1,0 +1,38 @@
+{
+  "1": {
+    "name": "365 晚被拒",
+    "version": "seeded",
+    "file": "boan/catalog.py",
+    "line": 42,
+    "at": "if not 1 <= count < _MAX_STAY:",
+    "verification": "2026-01-01 至 2027-01-01 触发 DomainError，固定后返回 365 个日期，末项是 12-31。",
+    "evidence": "../Z3/replay-seeded.json"
+  },
+  "2": {
+    "name": "余量恰好满足时无法报价",
+    "version": "seeded",
+    "file": "boan/catalog.py",
+    "line": 144,
+    "at": "if remaining <= added:",
+    "verification": "余量 1、新订 1，或满房且保留原占用，两者都走拒绝分支。修复后最后一间和零新增用例通过。",
+    "evidence": "../../test/results/seeded-pytest.txt"
+  },
+  "3": {
+    "name": "设置日期价后报价中断",
+    "version": "seeded",
+    "file": "boan/catalog.py",
+    "line": 147,
+    "at": "price = room_type[\"base_price\"] if daily_price is None else daily_prce",
+    "verification": "以 10000 分日期价公开查询 1 间房，触发 NameError。修复后同样的命令总价为 10000 分。",
+    "evidence": "../../test/results/fixed-pytest.txt"
+  },
+  "4": {
+    "name": "命令行在较新 Python 接受了非约定的日期拼写",
+    "version": ["baseline", "seeded"],
+    "file": "boan/cli.py",
+    "line": 111,
+    "at": "return datetime.date.fromisoformat(value).isoformat()",
+    "verification": "基线中的 search 在 Python 3.13.5 接受 20261207，在 3.9.6 拒绝。改用目录服务的业务日期解析后，两端均返回参数错误码 2。",
+    "evidence": "../../test/results/cli-dates.txt"
+  }
+}

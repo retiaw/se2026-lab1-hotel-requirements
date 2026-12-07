@@ -1,0 +1,23 @@
+baseline | Python 3.9.6
+......                                                                   [100%]
+6 passed in 0.49s
+
+fixed | Python 3.9.6
+......                                                                   [100%]
+6 passed in 0.45s
+
+baseline | Python 3.13.5
+..FFF.                                                                   [100%]
+=================================== FAILURES ===================================
+test/test_cli_dates.py:28: assert 0 == 2
+test/test_cli_dates.py:28: assert 0 == 2
+test/test_cli_dates.py:28: assert 0 == 2
+=========================== short test summary info ============================
+FAILED test/test_cli_dates.py::test_search_dates[20261207-2026-12-08-2]
+FAILED test/test_cli_dates.py::test_search_dates[2026-W50-1-2026-12-08-2]
+FAILED test/test_cli_dates.py::test_search_dates[2026-12-07-20261208-2]
+3 failed, 3 passed in 0.38s
+
+fixed | Python 3.13.5
+......                                                                   [100%]
+6 passed in 0.34s

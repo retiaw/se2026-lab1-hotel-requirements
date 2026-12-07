@@ -1,0 +1,11 @@
+{
+  "capacity4_occupied5": "CHECK constraint failed: occupied BETWEEN 0 AND capacity",
+  "capacity4_occupied4_retained2_requested1": {
+    "day": "2026-12-02",
+    "unit_price": 32000,
+    "room_count": 1,
+    "subtotal": 32000,
+    "available": 2,
+    "version": 1
+  }
+}

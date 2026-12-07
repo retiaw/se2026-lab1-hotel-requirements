@@ -1,0 +1,129 @@
+{
+  "tool": "coverage.py 7.8.2",
+  "object": "boan.catalog._night",
+  "command": "python -m coverage run --branch --source=boan.catalog -m pytest -q test/unit/test_night.py",
+  "extraction": "python -m coverage json; files[<catalog.py>].functions['_night']",
+  "runs": {
+    "seeded": {
+      "executed_lines": [
+        132,
+        133,
+        134,
+        135,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148
+      ],
+      "summary": {
+        "covered_lines": 11,
+        "num_statements": 11,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0,
+        "num_branches": 6,
+        "num_partial_branches": 0,
+        "covered_branches": 6,
+        "missing_branches": 0
+      },
+      "missing_lines": [],
+      "excluded_lines": [],
+      "executed_branches": [
+        [
+          133,
+          134
+        ],
+        [
+          133,
+          135
+        ],
+        [
+          135,
+          142
+        ],
+        [
+          135,
+          143
+        ],
+        [
+          144,
+          145
+        ],
+        [
+          144,
+          146
+        ]
+      ],
+      "missing_branches": []
+    },
+    "fixed": {
+      "executed_lines": [
+        133,
+        134,
+        135,
+        136,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150
+      ],
+      "summary": {
+        "covered_lines": 12,
+        "num_statements": 12,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0,
+        "num_branches": 8,
+        "num_partial_branches": 0,
+        "covered_branches": 8,
+        "missing_branches": 0
+      },
+      "missing_lines": [],
+      "excluded_lines": [],
+      "executed_branches": [
+        [
+          134,
+          135
+        ],
+        [
+          134,
+          136
+        ],
+        [
+          136,
+          143
+        ],
+        [
+          136,
+          144
+        ],
+        [
+          145,
+          146
+        ],
+        [
+          145,
+          147
+        ],
+        [
+          148,
+          149
+        ],
+        [
+          148,
+          150
+        ]
+      ],
+      "missing_branches": []
+    }
+  }
+}

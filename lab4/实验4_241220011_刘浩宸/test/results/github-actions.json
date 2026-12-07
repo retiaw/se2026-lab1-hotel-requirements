@@ -1,0 +1,114 @@
+{
+  "workflow_file": ".github/workflows/ci.yml",
+  "display_title": "Boan regression · push · lab4",
+  "run_number": 2,
+  "run_attempt": 1,
+  "event": "push",
+  "head_branch": "lab4",
+  "head_sha": "b936e171425c3fab266425c75f1d640b2731dd34",
+  "html_url": "https://github.com/retiaw/se2026-lab1-hotel-requirements/actions/runs/47734188394",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 146350267269,
+      "name": "regression (3.9)",
+      "html_url": "https://github.com/retiaw/se2026-lab1-hotel-requirements/actions/runs/47734188394/job/146350267269",
+      "started_at": "2026-12-07T02:14:02Z",
+      "completed_at": "2026-12-07T02:14:43Z",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out course repository",
+          "number": 2,
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Python",
+          "number": 3,
+          "conclusion": "success"
+        },
+        {
+          "name": "Install test tools",
+          "number": 4,
+          "conclusion": "success"
+        },
+        {
+          "name": "Run unit and workflow tests",
+          "number": 5,
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Python",
+          "number": 9,
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out course repository",
+          "number": 10,
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 11,
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146350267040,
+      "name": "regression (3.13)",
+      "html_url": "https://github.com/retiaw/se2026-lab1-hotel-requirements/actions/runs/47734188394/job/146350267040",
+      "started_at": "2026-12-07T02:14:03Z",
+      "completed_at": "2026-12-07T02:14:38Z",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out course repository",
+          "number": 2,
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Python",
+          "number": 3,
+          "conclusion": "success"
+        },
+        {
+          "name": "Install test tools",
+          "number": 4,
+          "conclusion": "success"
+        },
+        {
+          "name": "Run unit and workflow tests",
+          "number": 5,
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Python",
+          "number": 9,
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out course repository",
+          "number": 10,
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 11,
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

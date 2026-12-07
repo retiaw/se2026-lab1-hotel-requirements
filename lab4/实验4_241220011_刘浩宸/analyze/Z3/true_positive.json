@@ -1,0 +1,26 @@
+{
+  "1": {
+    "name": "连住 365 晚被拒",
+    "origin": "植入版",
+    "file": "boan/catalog.py",
+    "function": "stay_dates",
+    "line": 42,
+    "at": "if not 1 <= count < _MAX_STAY:",
+    "witness": {"count": 365},
+    "expected": "返回 2026-01-01 到 2026-12-31 的 365 个间夜，离店日为 2027-01-01",
+    "actual": "DomainError: 入住区间须为 1 至 365 晚",
+    "evidence": ["seeded.json", "replay-seeded.json", "replay-fixed.json"]
+  },
+  "2": {
+    "name": "最后一间有库存仍无法报价",
+    "origin": "植入版",
+    "file": "boan/catalog.py",
+    "function": "_night",
+    "line": 144,
+    "at": "if remaining <= added:",
+    "witness": {"capacity": 1, "occupied": 0, "rooms": 1, "retained": 0},
+    "expected": "返回一间可用，基础价与小计均为 32000 分",
+    "actual": "Unavailable: 2026-01-01 余量不足 1 间",
+    "evidence": ["seeded.json", "replay-seeded.json", "replay-fixed.json"]
+  }
+}

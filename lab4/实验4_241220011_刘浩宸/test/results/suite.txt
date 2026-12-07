@@ -1,0 +1,7 @@
+macOS arm64; python -m pytest -q project/tests test
+在独立解释器进程中用 PYTHONPATH 选择版本，关闭 pytest 缓存。以下为各次运行的末行。
+
+baseline  Python 3.13.5  | 3 failed, 38 passed in 16.88s
+seeded    Python 3.13.5  | 17 failed, 24 passed in 16.40s
+fixed     Python 3.9.6   | 41 passed in 23.93s
+fixed     Python 3.13.5  | 41 passed in 16.79s

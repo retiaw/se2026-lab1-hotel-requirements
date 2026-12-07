@@ -1,0 +1,78 @@
+Python 3.13.5 (arm64), macOS 27.2.1, SQLite 3.50.2, pytest 8.3.5, Hypothesis 6.131.9, coverage.py 7.8.2
+
+修复版。被测项目为 project/。
+
+单晚报价
+$ python -m coverage run --branch --source=boan.catalog -m pytest -q -p no:cacheprovider -rA --tb=line test/unit/test_night.py
+...............                                                          [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test/unit/test_night.py::test_exact_quote[base-price]
+PASSED test/unit/test_night.py::test_exact_quote[daily-price]
+PASSED test/unit/test_night.py::test_exact_quote[last-room]
+PASSED test/unit/test_night.py::test_exact_quote[add-one-to-held]
+PASSED test/unit/test_night.py::test_exact_quote[held-plus-spare]
+PASSED test/unit/test_night.py::test_exact_quote[keep-held-on-stopped-sold-out-day]
+PASSED test/unit/test_night.py::test_exact_quote[reduce-held-on-sold-out-day]
+PASSED test/unit/test_night.py::test_rejection[no-calendar-row]
+PASSED test/unit/test_night.py::test_rejection[unapproved]
+PASSED test/unit/test_night.py::test_rejection[frozen]
+PASSED test/unit/test_night.py::test_rejection[hotel-stopped]
+PASSED test/unit/test_night.py::test_rejection[room-type-stopped]
+PASSED test/unit/test_night.py::test_rejection[day-stopped]
+PASSED test/unit/test_night.py::test_rejection[too-few-rooms]
+PASSED test/unit/test_night.py::test_rejection[not-enough-to-extend]
+15 passed in 0.44s
+
+日期区间
+$ python -m pytest -q -p no:cacheprovider -rA --tb=line test/unit/test_stay_dates.py
+.....                                                                    [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test/unit/test_stay_dates.py::test_stay_bounds[0]
+PASSED test/unit/test_stay_dates.py::test_stay_bounds[1]
+PASSED test/unit/test_stay_dates.py::test_stay_bounds[364]
+PASSED test/unit/test_stay_dates.py::test_stay_bounds[365]
+PASSED test/unit/test_stay_dates.py::test_stay_bounds[366]
+5 passed in 0.30s
+
+订单与退款
+$ python -m pytest -q -p no:cacheprovider -rA --tb=line test/integration
+.                                                                        [100%]
+==================================== PASSES ====================================
+_______________________ test_cross_month_early_departure _______________________
+----------------------------- Captured stdout call -----------------------------
+预订及支付 96000 {'2026-11-30': 1, '2026-12-01': 1, '2026-12-02': 1, '2026-12-03': 0} [(96000, 0, 0)]
+提前退房 ['2026-11-30'] ['2026-12-01', '2026-12-02'] dirty [(96000, 64000, 0)]
+原付款、冻结、已退 [(96000, 0, 64000)] 退款尝试次数 1
+=========================== short test summary info ============================
+PASSED test/integration/test_early_departure.py::test_cross_month_early_departure
+1 passed in 1.28s
+
+模糊测试及进程重放
+$ python -m pytest -q -p no:cacheprovider -rA --tb=short --hypothesis-show-statistics test/fuzz
+..                                                                       [100%]
+==================================== PASSES ====================================
+_________________________________ test_replay __________________________________
+----------------------------- Captured stdout call -----------------------------
+报价进程退出码 0
+单价、总额、可订量 10000 10000 2
+============================ Hypothesis Statistics =============================
+test/fuzz/test_quote_prices.py::test_generated_quotes:
+
+  - during generate phase (0.40 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 200 passing examples, 0 failing examples, 0 invalid examples
+
+  - Stopped because settings.max_examples=200
+
+
+=========================== short test summary info ============================
+PASSED test/fuzz/test_quote_prices.py::test_generated_quotes
+PASSED test/fuzz/test_quote_prices.py::test_replay
+2 passed in 1.25s
+
+全套测试
+$ PYTHONPATH=project python -m pytest -q -p no:cacheprovider project/tests test
+.........................................                                [100%]
+41 passed in 16.44s

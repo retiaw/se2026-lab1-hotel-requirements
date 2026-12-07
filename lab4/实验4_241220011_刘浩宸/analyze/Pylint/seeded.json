@@ -1,0 +1,15 @@
+[
+  {
+    "type": "error",
+    "module": "boan.catalog",
+    "obj": "_night",
+    "line": 147,
+    "column": 64,
+    "endLine": 147,
+    "endColumn": 74,
+    "path": "boan/catalog.py",
+    "symbol": "undefined-variable",
+    "message": "Undefined variable 'daily_prce'",
+    "message-id": "E0602"
+  }
+]

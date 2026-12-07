@@ -1,0 +1,12 @@
+{
+  "1": {
+    "name": "负余量导致原单减房失败（助手提出的条件性候选）",
+    "version": "baseline",
+    "file": "boan/catalog.py",
+    "line": 144,
+    "at": "if remaining < added:",
+    "premise": {"capacity": 4, "occupied": 5, "retained": 2, "rooms": 1},
+    "decision": "字典可构造该状态。数据库 inventory.occupied 受 schema.sql 第 30 行 CHECK 约束，容量 4、占用 5 的更新被拒。合法的满房对照（4/4）允许原单从 2 间减为 1 间。按项目可达状态判为误报。",
+    "evidence": "stock_state.json"
+  }
+}

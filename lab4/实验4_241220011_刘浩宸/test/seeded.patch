@@ -1,0 +1,26 @@
+--- a/boan/catalog.py
++++ b/boan/catalog.py
+@@ -39,7 +39,7 @@
+     """Collect the nights of the half-open stay interval in date order."""
+     first = _date(check_in)
+     count = (_date(check_out) - first).days
+-    if not 1 <= count <= _MAX_STAY:
++    if not 1 <= count < _MAX_STAY:
+         raise db.DomainError(f"入住区间须为 1 至 {_MAX_STAY} 晚")
+     return tuple(
+         (first + datetime.timedelta(days=index)).isoformat()
+@@ -141,11 +141,10 @@
+     ):
+         raise Unavailable(f"{day} 不接受新增预订")
+     remaining = row["capacity"] - row["occupied"]
+-    if remaining < added:
++    if remaining <= added:
+         raise Unavailable(f"{day} 余量不足 {added} 间")
+-    price = row["price"]
+-    if price is None:
+-        price = room_type["base_price"]
++    daily_price = row["price"]
++    price = room_type["base_price"] if daily_price is None else daily_prce
+     return {
+         "day": day,
+         "unit_price": price,
